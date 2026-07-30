@@ -1,3 +1,12 @@
+# =============================================================================
+# AI Document Assistant - .gitignore
+# Comprehensive ignore rules for Python, Node.js, Docker, VS Code, Playwright
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# PYTHON
+# -----------------------------------------------------------------------------
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -23,6 +32,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
 # PyInstaller
 *.manifest
@@ -45,21 +55,23 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
+cover/
 
 # Translations
 *.mo
 *.pot
 
-# Django stuff:
+# Django
 *.log
 local_settings.py
 db.sqlite3
+db.sqlite3-journal
 
-# Flask stuff:
+# Flask
 instance/
 .webassets-cache
 
-# Scrapy stuff:
+# Scrapy
 .scrapy
 
 # Sphinx documentation
@@ -78,10 +90,11 @@ ipython_config.py
 # pyenv
 .python-version
 
-# celery beat schedule file
+# celery
 celerybeat-schedule
+celerybeat.pid
 
-# SageMath parsed files
+# SageMath
 *.sage.py
 
 # Environments
@@ -93,14 +106,14 @@ ENV/
 env.bak/
 venv.bak/
 
-# Spyder project settings
+# Spyder
 .spyderproject
 .spyproject
 
-# Rope project settings
+# Rope
 .ropeproject
 
-# mkdocs documentation
+# mkdocs
 /site
 
 # mypy
@@ -108,22 +121,36 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
-# Pyre type checker
+# Pyre
 .pyre/
 
-# Node.js
+# pipenv
+Pipfile.lock
+
+# Poetry
+poetry.lock
+
+# -----------------------------------------------------------------------------
+# NODE.JS / NPM
+# -----------------------------------------------------------------------------
+
 # Dependencies
 node_modules/
 .pnp
 .pnp.js
 
+# Build outputs
+build/
+dist/
+.next/
+out/
+
+# Production
+*.log
+
 # Testing
 coverage/
 .nyc_output/
-
-# Production
-build/
-dist/
 
 # Misc
 .DS_Store
@@ -132,25 +159,78 @@ dist/
 .env.test.local
 .env.production.local
 
-# Logs
+# Debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Lerna
 lerna-debug.log*
 
-# IDE
-.idea/
-*.swp
-*.swo
-*~
+# npm
+package-lock.json
+yarn.lock
 
-# VS Code
+# -----------------------------------------------------------------------------
+# DOCKER
+# -----------------------------------------------------------------------------
+
+.docker/
+docker-compose.override.yml
+.dockerignore
+
+# Volumes
+*.log
+
+# -----------------------------------------------------------------------------
+# VS CODE
+# -----------------------------------------------------------------------------
+
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
-!.vscode extensions.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# Local History
 .history/
+
+# -----------------------------------------------------------------------------
+# PLAYWRIGHT
+# -----------------------------------------------------------------------------
+
+# Playwright test results
+test-results/
+playwright-report/
+playwright/.cache/
+
+# -----------------------------------------------------------------------------
+# IDE / EDITORS
+# -----------------------------------------------------------------------------
+
+# JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+.idea_modules/
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Sublime Text
+*.sublime-*
+
+# Atom
+atom.sh
+.atom/
+
+# -----------------------------------------------------------------------------
+# PROJECT SPECIFIC
+# -----------------------------------------------------------------------------
 
 # ChromaDB data (local development)
 data/chromadb/
@@ -159,13 +239,27 @@ data/chromadb/
 data/uploads/
 
 # Logs
-*.log
 logs/
-
-# Docker
-.docker/
+*.log
 
 # Temporary files
 *.tmp
 *.temp
 .cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# -----------------------------------------------------------------------------
+# SECRETS (Never commit these)
+# -----------------------------------------------------------------------------
+
+*.pem
+*.key
+*.crt
+credentials.json
+secrets.json
+*.secret
+.env.local
+.env.*.local
