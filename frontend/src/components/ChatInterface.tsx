@@ -18,7 +18,9 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-export default function ChatInterface({ documentId }: ChatInterfaceProps) {
+export default function ChatInterface({ documentId: _documentId }: ChatInterfaceProps) {
+  // Note: documentId would be used for multi-document support
+  void _documentId;
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);

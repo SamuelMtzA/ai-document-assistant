@@ -8,12 +8,11 @@
 import { useState, useCallback } from 'react';
 import DocumentUploader from './components/DocumentUploader';
 import ChatInterface from './components/ChatInterface';
-import type { DocumentUploadResponse, AnswerResponse } from './types';
+import type { DocumentUploadResponse } from './types';
 
 function App() {
   // Application state
   const [document, setDocument] = useState<DocumentUploadResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Handle document upload success

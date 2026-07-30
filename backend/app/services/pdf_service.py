@@ -28,7 +28,7 @@ You can read the photo, but extracting the exact text is harder.
 import io
 import logging
 import uuid
-from typing import List, Tuple
+from typing import List, Tuple, Union
 import fitz  # PyMuPDF
 
 from app.config import settings
@@ -57,7 +57,7 @@ class PDFService:
         self.chunk_overlap = settings.CHUNK_OVERLAP
 
     async def extract_text(
-        self, file_content: io.BytesIO | str, filename: str
+        self, file_content: Union[io.BytesIO, str], filename: str
     ) -> List[PageContent]:
         """
         Extract text content from a PDF file.

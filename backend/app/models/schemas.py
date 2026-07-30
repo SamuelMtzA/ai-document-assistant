@@ -146,8 +146,8 @@ class Citation(BaseModel):
     page_number: int = Field(..., description="Page number in original document")
     text_preview: str = Field(
         ...,
-        max_length=200,
-        description="First 200 characters of the cited text"
+        max_length=203,
+        description="First 200 characters of the cited text + '...' if truncated"
     )
 
 
