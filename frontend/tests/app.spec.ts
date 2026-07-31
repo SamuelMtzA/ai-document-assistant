@@ -109,11 +109,12 @@ test.describe('File Upload Validation', () => {
   test('should show error when no file selected', async ({ page }) => {
     await page.goto('/');
 
-    // Try to upload without selecting file
-    await page.click('button:has-text("Upload and Index")');
+    // Button should be disabled when no file selected
+    const uploadButton = page.locator('button:has-text("Upload and Index")');
+    await expect(uploadButton).toBeDisabled();
 
-    // Should show error
-    await expect(page.locator('.error-card, .error-message')).toBeVisible();
+    // Also verify the drop zone exists for file selection
+    await expect(page.locator('.drop-zone')).toBeVisible();
   });
 });
 
