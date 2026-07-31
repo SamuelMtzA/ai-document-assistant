@@ -48,8 +48,14 @@ class Settings:
     # Azure OpenAI Configuration
     AZURE_OPENAI_API_KEY: str = os.getenv("AZURE_OPENAI_API_KEY", "")
     AZURE_OPENAI_ENDPOINT: str = os.getenv("AZURE_OPENAI_ENDPOINT", "")
-    AZURE_OPENAI_API_VERSION: str = os.getenv("AZURE_OPENAI_API_VERSION", "2024-02-01")
-    AZURE_OPENAI_DEPLOYMENT: str = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4o-mini")
+    AZURE_OPENAI_API_VERSION: str = os.getenv("AZURE_OPENAI_API_VERSION", "2025-01-01-preview")
+
+    # Chat deployment (for LLM responses)
+    AZURE_OPENAI_CHAT_DEPLOYMENT: str = os.getenv(
+        "AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-5-mini"
+    )
+
+    # Embedding deployment (for text vectorization)
     AZURE_OPENAI_EMBEDDING_DEPLOYMENT: str = os.getenv(
         "AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-small"
     )
@@ -72,7 +78,7 @@ class Settings:
     TOP_K_RESULTS: int = 5  # How many chunks to retrieve for each query
 
     # LLM settings
-    LLM_TEMPERATURE: float = 0.0  # 0 = deterministic, 1 = creative
+    LLM_TEMPERATURE: float = 0.1  # Slightly deterministic
     LLM_MAX_TOKENS: int = 1000  # Maximum response length
 
     # File upload settings

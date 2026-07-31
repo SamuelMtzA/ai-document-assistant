@@ -91,9 +91,15 @@ class PDFService:
 
         try:
             # Open PDF from bytes or file path
+            # Handle BytesIO, SpooledTemporaryFile (FastAPI UploadFile), and file paths
             if isinstance(file_content, io.BytesIO):
                 doc = fitz.open(stream=file_content.read(), filetype="pdf")
+            elif hasattr(file_content, 'read'):
+                # File-like object (SpooledTemporaryFile from FastAPI UploadFile)
+                file_content.seek(0)  # Reset to beginning
+                doc = fitz.open(stream=file_content.read(), filetype="pdf")
             else:
+                # String file path
                 doc = fitz.open(file_content)
 
             # Iterate through each page

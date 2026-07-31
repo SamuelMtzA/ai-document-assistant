@@ -90,10 +90,10 @@ class EmbeddingService:
             api_version=settings.AZURE_OPENAI_API_VERSION,
             azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
         )
-        self.model = settings.AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+        self.embedding_deployment = settings.AZURE_OPENAI_EMBEDDING_DEPLOYMENT
         self.dimensions = settings.EMBEDDING_DIMENSIONS
 
-        logger.info(f"Initialized EmbeddingService with model: {self.model}")
+        logger.info(f"Initialized EmbeddingService with deployment: {self.embedding_deployment}")
 
     def embed_text(self, text: str) -> List[float]:
         """
@@ -132,7 +132,7 @@ class EmbeddingService:
         try:
             response = self.client.embeddings.create(
                 input=text,
-                model=self.model,
+                model=self.embedding_deployment,
                 dimensions=self.dimensions,
             )
 
@@ -188,7 +188,7 @@ class EmbeddingService:
         try:
             response = self.client.embeddings.create(
                 input=texts,
-                model=self.model,
+                model=self.embedding_deployment,
                 dimensions=self.dimensions,
             )
 
