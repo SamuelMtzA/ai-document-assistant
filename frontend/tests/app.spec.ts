@@ -19,6 +19,16 @@ import { test, expect } from '@playwright/test';
 // Test data
 const SAMPLE_PDF_PATH = './tests/fixtures/sample.pdf';
 const SAMPLE_QUESTION = 'What is this document about?';
+const API_KEY = 'dev-api-key-12345';
+
+// Set API key in localStorage before tests
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate((key) => {
+    localStorage.setItem('ai-doc-assistant-api-key', key);
+  }, API_KEY);
+  await page.reload();
+});
 
 /**
  * HAPPY PATH TEST: Complete RAG Workflow

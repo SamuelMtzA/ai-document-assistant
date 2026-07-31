@@ -19,7 +19,7 @@ For SDETs: This is equivalent to a Spring Boot Application class or Express app.
 
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, UploadFile, File, Query
+from fastapi import FastAPI, HTTPException, UploadFile, File, Query, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -37,6 +37,7 @@ from app.services.embedding_service import EmbeddingService
 from app.services.retriever import Retriever
 from app.services.prompt_builder import PromptBuilder
 from app.services.llm_service import LLMService
+from app.auth import verify_api_key_header
 
 # Configure logging
 logging.basicConfig(
@@ -119,6 +120,39 @@ async def health_check():
     return {"status": "healthy", "service": "ai-document-assistant"}
 
 
+# Auth endpoint - generate API key
+@app.post("/api/auth/key", tags=["Auth"])
+async def create_api_key():
+    """
+    Generate a new API key for authentication.
+
+    IMPORTANT CONCEPT: API KEY MANAGEMENT
+    =====================================
+    API keys should be:
+    - Unique per client/application
+    - Stored securely (hashed in database)
+    - Rotated periodically
+    - Revocable if compromised
+
+    For SDETs: When testing authenticated endpoints:
+    1. Call this endpoint to get a key
+    2. Include key in X-API-Key header
+    3. Use key for all subsequent requests
+
+    Production would use:
+    - User registration/login
+    - OAuth2/JWT tokens
+    - API key rotation policies
+    """
+    plain_key, _ = auth_service.create_api_key()
+    return {
+        "api_key": plain_key,
+        "message": "Store this API key securely. It will not be shown again.",
+        "header_name": "X-API-Key",
+        "usage": "Include as header: X-API-Key: <your-api-key>",
+    }
+
+
 # Document upload endpoint
 @app.post(
     "/api/documents/upload",
@@ -126,11 +160,15 @@ async def health_check():
     responses={
         400: {"model": ErrorResponse, "description": "Invalid file"},
         413: {"model": ErrorResponse, "description": "File too large"},
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
         500: {"model": ErrorResponse, "description": "Processing error"},
     },
     tags=["Documents"],
 )
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(
+    file: UploadFile = File(...),
+    _api_key: str = Security(verify_api_key_header),
+):
     """
     Upload and index a PDF document.
 
@@ -230,12 +268,16 @@ async def upload_document(file: UploadFile = File(...)):
     response_model=AnswerResponse,
     responses={
         400: {"model": ErrorResponse, "description": "Invalid request"},
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
         404: {"model": ErrorResponse, "description": "No document indexed"},
         500: {"model": ErrorResponse, "description": "Query error"},
     },
     tags=["Documents"],
 )
-async def query_document(request: QueryRequest):
+async def query_document(
+    request: QueryRequest,
+    _api_key: str = Security(verify_api_key_header),
+):
     """
     Ask a question about the uploaded document.
 
@@ -313,10 +355,16 @@ async def query_document(request: QueryRequest):
 @app.get(
     "/api/documents/{document_id}/status",
     response_model=DocumentStatus,
-    responses={404: {"model": ErrorResponse, "description": "Document not found"}},
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        404: {"model": ErrorResponse, "description": "Document not found"},
+    },
     tags=["Documents"],
 )
-async def get_document_status(document_id: str):
+async def get_document_status(
+    document_id: str,
+    _api_key: str = Security(verify_api_key_header),
+):
     """
     Get the indexing status of a document.
 
@@ -352,10 +400,16 @@ async def get_document_status(document_id: str):
 
 @app.delete(
     "/api/documents/{document_id}",
-    responses={404: {"model": ErrorResponse, "description": "Document not found"}},
+    responses={
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        404: {"model": ErrorResponse, "description": "Document not found"},
+    },
     tags=["Documents"],
 )
-async def delete_document(document_id: str):
+async def delete_document(
+    document_id: str,
+    _api_key: str = Security(verify_api_key_header),
+):
     """
     Delete a document from the index.
 

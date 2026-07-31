@@ -14,12 +14,25 @@ import type {
 } from '../types';
 
 const API_BASE_URL = '/api';
+const API_KEY_STORAGE = 'ai-doc-assistant-api-key';
+
+const getApiKey = (): string | null => {
+  return localStorage.getItem(API_KEY_STORAGE);
+};
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+apiClient.interceptors.request.use((config) => {
+  const apiKey = getApiKey();
+  if (apiKey) {
+    config.headers['X-API-Key'] = apiKey;
+  }
+  return config;
 });
 
 /**

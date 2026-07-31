@@ -5,15 +5,32 @@
  * It manages the application state and coordinates between components.
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import DocumentUploader from './components/DocumentUploader';
 import ChatInterface from './components/ChatInterface';
+import ApiKeyInput, { getApiKey } from './components/ApiKeyInput';
 import type { DocumentUploadResponse } from './types';
 
 function App() {
   // Application state
   const [document, setDocument] = useState<DocumentUploadResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isReady, setIsReady] = useState(false);
+
+  // Check for stored API key on mount
+  useEffect(() => {
+    const storedKey = getApiKey();
+    if (storedKey) {
+      setApiKey(storedKey);
+    }
+    setIsReady(true);
+  }, []);
+
+  // Handle API key set
+  const handleApiKeySet = useCallback((key: string) => {
+    setApiKey(key || null);
+  }, []);
 
   // Handle document upload success
   const handleDocumentUploaded = useCallback((doc: DocumentUploadResponse) => {
@@ -32,11 +49,49 @@ function App() {
     setError(null);
   }, []);
 
+  // Show loading while checking for API key
+  if (!isReady) {
+    return (
+      <div className="app">
+        <div className="loading-screen">Loading...</div>
+      </div>
+    );
+  }
+
+  // Require API key before showing main content
+  if (!apiKey) {
+    return (
+      <div className="app">
+        <header className="app-header">
+          <h1>AI Document Assistant</h1>
+          <p>Upload a PDF and ask questions about its contents</p>
+        </header>
+        <main className="app-main">
+          <section className="auth-section">
+            <h2>Authentication Required</h2>
+            <p className="auth-description">
+              Please enter your API key to access the application.
+            </p>
+            <ApiKeyInput onApiKeySet={handleApiKeySet} />
+          </section>
+        </main>
+        <footer className="app-footer">
+          <p>Built with FastAPI, React, and Azure OpenAI</p>
+        </footer>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       <header className="app-header">
-        <h1>AI Document Assistant</h1>
-        <p>Upload a PDF and ask questions about its contents</p>
+        <div className="header-content">
+          <div>
+            <h1>AI Document Assistant</h1>
+            <p>Upload a PDF and ask questions about its contents</p>
+          </div>
+          <ApiKeyInput onApiKeySet={handleApiKeySet} />
+        </div>
       </header>
 
       <main className="app-main">
